@@ -1,5 +1,6 @@
 from contextlib import asynccontextmanager
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -447,18 +448,63 @@ def download_csv_report(
     )
 
 
-# Serve built React frontend if present
-FRONTEND_DIST = Path(__file__).resolve().parent.parent.parent / "frontend" / "dist"
-if FRONTEND_DIST.exists():
+def _resolve_frontend_dist() -> Path | None:
+    candidates: list[Path] = []
+    env_dist = os.getenv("MIZAN_FRONTEND_DIST")
+    if env_dist:
+        candidates.append(Path(env_dist))
+    candidates.extend([
+        Path(__file__).resolve().parent.parent / "static",
+        Path(__file__).resolve().parent.parent.parent / "frontend" / "dist",
+        Path("/app/backend/static"),
+        Path("/app/frontend/dist"),
+    ])
+    for candidate in candidates:
+        if candidate.exists() and (candidate / "index.html").is_file():
+            return candidate
+    return None
+
+
+FRONTEND_DIST = _resolve_frontend_dist()
+if FRONTEND_DIST is not None:
     assets_dir = FRONTEND_DIST / "assets"
     if assets_dir.exists():
         app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
+    mediapipe_dir = FRONTEND_DIST / "mediapipe"
+    if mediapipe_dir.exists():
+        app.mount("/mediapipe", StaticFiles(directory=str(mediapipe_dir)), name="mediapipe")
 
-    @app.get("/{full_path:path}")
-    def serve_spa(full_path: str):
-        if full_path.startswith("api/"):
-            raise HTTPException(status_code=404, detail="API endpoint bulunamadı.")
-        target = FRONTEND_DIST / full_path
-        if full_path and target.is_file():
-            return FileResponse(str(target))
-        return FileResponse(str(FRONTEND_DIST / "index.html"))
+
+def _serve_index_html() -> FileResponse:
+    dist_dir = FRONTEND_DIST or _resolve_frontend_dist()
+    if dist_dir is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Ön yüz derleme dosyaları (dist/index.html) bulunamadı.",
+        )
+    return FileResponse(str(dist_dir / "index.html"), media_type="text/html")
+
+
+@app.get("/")
+@app.get("/sistem")
+@app.get("/kamera")
+@app.get("/rapor")
+@app.get("/ayarlar")
+def serve_spa_routes():
+    return _serve_index_html()
+
+
+@app.get("/{full_path:path}")
+def serve_spa(full_path: str):
+    if full_path == "api" or full_path.startswith("api/"):
+        raise HTTPException(status_code=404, detail="API endpoint bulunamadı.")
+    dist_dir = FRONTEND_DIST or _resolve_frontend_dist()
+    if dist_dir is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Ön yüz derleme dosyaları (dist/index.html) bulunamadı.",
+        )
+    target = (dist_dir / full_path).resolve()
+    if full_path and target.is_file() and str(target).startswith(str(dist_dir.resolve())):
+        return FileResponse(str(target))
+    return FileResponse(str(dist_dir / "index.html"), media_type="text/html")

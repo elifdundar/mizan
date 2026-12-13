@@ -255,3 +255,12 @@ def test_exercise_live_form_coach_motor():
     }).json()
     assert p_bad["form_ok"] is False
     assert p_bad["voice_cue"] is not None
+
+
+def test_spa_routes_return_index_html():
+    assert client.get("/api/health").status_code == 200
+    for route in ["/", "/sistem", "/rapor", "/kamera", "/ayarlar"]:
+        res = client.get(route)
+        assert res.status_code == 200
+        assert "text/html" in res.headers["content-type"]
+        assert "<!doctype html>" in res.text.lower()

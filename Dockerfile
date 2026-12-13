@@ -4,7 +4,7 @@ WORKDIR /app/frontend
 COPY frontend/package*.json ./
 RUN npm ci
 COPY frontend/ ./
-RUN npm run build
+RUN npm run build && test -f /app/frontend/dist/index.html
 
 # Stage 2: Python FastAPI + Biomechanics Backend serving built frontend
 FROM python:3.12-slim AS runtime
@@ -19,9 +19,11 @@ COPY backend/requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY backend/ ./
+COPY --from=frontend-builder /app/frontend/dist /app/backend/static
 COPY --from=frontend-builder /app/frontend/dist /app/frontend/dist
 
 ENV PYTHONUNBUFFERED=1
+ENV MIZAN_FRONTEND_DIST=/app/backend/static
 EXPOSE 8000
 
 CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
