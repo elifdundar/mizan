@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: mizan-hareket-analizi
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: MIZAN_JWT_SECRET
+        generateValue: true
+      - key: MIZAN_DATABASE_URL
+        fromDatabase:
+          name: mizan-db
+          property: connectionString
+
+databases:
+  - name: mizan-db
+    plan: free
+    databaseName: mizan
+    user: mizan_user

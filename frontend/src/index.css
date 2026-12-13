@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #0c0e14;
+  --card: #161a22;
+  --surf: #1c212b;
+  --surf3: #242a35;
+  --stage: #0a0c11;
+  --bd: #2f3540;
+  --bd2: #3d4450;
+  --ink: #f4f5f8;
+  --tx: #d4d8df;
+  --mu: #acb1bb;
+  --volt: #d3fa3c;
+  --volt-hover: #e0ff5c;
+  --vfg: #131809;
+  --good: #58cd78;
+  --amber: #f8d14f;
+  --red: #f75d59;
+  --blue: #64a6fe;
+  --purple: #b78cf7;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  background-color: var(--bg);
+  color: var(--tx);
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--tx);
+  min-height: 100vh;
+}
+
+.mizan-card {
+  background-color: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 24px;
+}
+
+.mizan-surf {
+  background-color: var(--surf);
+  border: 1px solid var(--bd);
+  border-radius: 16px;
+}
+
+.btn-volt {
+  background-color: var(--volt);
+  color: var(--vfg);
+  border-radius: 999px;
+  font-weight: 700;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.btn-volt:hover:not(:disabled) {
+  background-color: var(--volt-hover);
+}
+
+.btn-volt:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-ghost {
+  background-color: var(--surf);
+  color: var(--ink);
+  border: 1px solid var(--bd2);
+  border-radius: 999px;
+  font-weight: 600;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--mu);
+  background-color: var(--surf3);
+}
+
+.cam-stage-bg {
+  background: radial-gradient(120% 90% at 50% 0%, #1b2130 0%, #11141c 60%, #0c0e14 100%);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0c0e14;
+}
+::-webkit-scrollbar-thumb {
+  background: #2f3540;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3d4450;
+}
